@@ -1,3 +1,302 @@
+# epub2pdf — Conversor EPUB ↔ PDF (vibe-coded)
+
+Bem-vindo! Este projeto é um conversor leve EPUB ↔ PDF com interface gráfica (PySide6) e ferramentas para empacotamento. É um projeto "vibe-coded": simples, prático e pensado para aprendizado, forks rápidos e colaboração.
+
+## O que ele faz
+
+- Converte EPUB para PDF (usa WeasyPrint para renderizar HTML extraído do EPUB).
+- Converte PDF para EPUB (extrai conteúdo do PDF e embala em EPUB simples).
+- Oferece uma GUI (PySide6) e scripts para empacotamento com PyInstaller.
+
+## Por que este projeto existe
+
+- Mostrar um fluxo simples de conversão EPUB↔PDF.
+- Demonstrar empacotamento de apps Python com GUI e CI multiplataforma.
+
+## Comece rápido (desenvolvimento local)
+
+1. Clone o repositório:
+
+```bash
+git clone <repo-url>
+cd epub2pdf
+```
+
+2. Crie e ative o venv recomendado:
+
+```bash
+python3 -m venv .epub2pdf
+source .epub2pdf/bin/activate
+pip install -r requirements.txt
+```
+
+3. Rode a GUI (modo desenvolvimento):
+
+```bash
+python gui.py
+```
+
+4. Rode os testes:
+
+```bash
+# execute com o repositório no PYTHONPATH
+PYTHONPATH=. pytest -q
+```
+
+## Como empacotar (local, Linux)
+
+Use o wrapper `build.sh` para gerar um executável Linux com PyInstaller:
+
+```bash
+source .epub2pdf/bin/activate
+./build.sh --target linux --format onefile
+# saída: dist/epub2pdf
+```
+
+## Observações sobre builds multiplataforma
+
+- Não é possível gerar executáveis nativos de Windows/macOS diretamente no Linux com PyInstaller. Use o workflow do GitHub Actions para builds em cada sistema operacional.
+- O workflow principal é `.github/workflows/release.yml`.
+
+## Assinatura de código (resumo)
+
+- Para releases públicas e confiáveis, adquira um certificado de assinatura de código (Windows: PFX; macOS: Apple Developer).
+- Segredos de CI esperados (quando for assinar):
+
+  - `WINDOWS_SIGN_CERT` (PFX em base64)
+  - `WINDOWS_SIGN_PASS`
+  - `MACOS_SIGN_IDENTITY`, `MACOS_NOTARIZE_USER`, `MACOS_NOTARIZE_PASS`
+
+- Para testes do pipeline, existe suporte a um PFX autoassinado (`ci_test.pfx`) — serve apenas para validar o processo.
+
+## Segurança — NÃO comite chaves privadas
+
+- `.gitignore` já exclui: `*.pfx`, `*.pem`, `*.csr`, `dist/`, `build/`, `.epub2pdf/`.
+- Mantenha chaves locais fora do repositório e utilize secrets do GitHub para CI.
+
+## Como contribuir (curto e direto)
+
+1. Fork → clone → crie um branch:
+
+```bash
+git checkout -b feat/minha-mudanca
+```
+
+2. Faça commits pequenos e claros
+3. Rode os testes: `PYTHONPATH=. pytest -q`
+4. Abra um Pull Request descrevendo a mudança e testes realizados
+
+## Dicas para colaboradores
+
+- Para testar builds Windows, use o workflow manual `self-sign-test.yml` ou rode o CI via dispatch.
+- Não comite binários grandes; use artefatos do Actions para distribuição.
+
+## Arquivos úteis
+
+- `engine.py` — implementação das conversões
+- `gui.py` — interface PySide6
+- `scripts/` — scripts de empacotamento e helpers
+- `.github/workflows/` — CI e release
+- `build.sh`, `epub2pdf.spec` — helpers locais para PyInstaller
+
+## Problemas e ideias
+
+- Abra uma Issue (marque como `bug` ou `enhancement`) ou envie um PR.
+
+Obrigado por olhar o projeto! Se quiser, eu posso adicionar um template de PR e um guia de contribuição mais detalhado.
+# epub2pdf — Conversor EPUB ↔ PDF (vibe-coded)
+
+Bem-vindo! Este projeto é um conversor leve EPUB ↔ PDF com interface gráfica (PySide6) e algumas ferramentas para empacotamento. É "vibe-coded": direto ao ponto, ótimo para aprendizado, forks rápidos e contribuição.
+
+O que ele faz
+
+- Converte EPUB para PDF (usa WeasyPrint para renderizar HTML extraído do EPUB).
+- Converte PDF para EPUB (extrai conteúdo do PDF e embala em EPUB simples).
+- Oferece uma GUI (PySide6) e scripts para empacotamento com PyInstaller.
+
+Por que este projeto existe
+
+- Mostrar um fluxo simples de conversão EPUB↔PDF.
+- Demonstrar empacotamento de apps Python com GUI e CI multiplataforma.
+
+Comece rápido (desenvolvimento local)
+
+1) Clone o repositório
+
+```bash
+git clone <repo-url>
+cd epub2pdf
+```
+
+2) Crie e ative o venv recomendado
+
+```bash
+python3 -m venv .epub2pdf
+source .epub2pdf/bin/activate
+pip install -r requirements.txt
+```
+
+3) Rode a GUI (modo desenvolvimento)
+
+```bash
+python gui.py
+```
+
+4) Rode os testes
+
+```bash
+# execute com o repositório no PYTHONPATH
+PYTHONPATH=. pytest -q
+```
+
+Como empacotar (local, Linux)
+
+Use o wrapper `build.sh` para gerar um único executável Linux com PyInstaller:
+
+```bash
+source .epub2pdf/bin/activate
+./build.sh --target linux --format onefile
+# saída: dist/epub2pdf
+```
+
+Observações sobre builds multiplataforma
+
+- Não é possível gerar executáveis nativos de Windows/macOS diretamente no Linux com PyInstaller. Use o workflow do GitHub Actions para builds em cada sistema operacional.
+- O workflow principal é `.github/workflows/release.yml`.
+
+Assinatura de código (resumo)
+
+- Para releases públicas e confiáveis, compre um certificado de assinatura de código (Windows: PFX; macOS: Apple Developer).
+- Segredos usados em CI (quando disponível):
+  - `WINDOWS_SIGN_CERT` (PFX em base64)
+  - `WINDOWS_SIGN_PASS`
+  - `MACOS_SIGN_IDENTITY`, `MACOS_NOTARIZE_USER`, `MACOS_NOTARIZE_PASS`
+- Para testes do pipeline, há suporte para um PFX autoassinado (`ci_test.pfx`) — útil apenas para validar processos (isso NÃO é confiável para distribuição pública).
+
+Segurança — NÃO comite chaves privadas
+
+- `.gitignore` já exclui: `*.pfx`, `*.pem`, `*.csr`, `dist/`, `build/`, `.epub2pdf/`.
+- Se você gerou chaves localmente, mantenha-as fora do repositório e use segredos do GitHub para CI.
+
+Como contribuir (curto e direto)
+
+1. Fork → clone → crie um branch: `git checkout -b feat/minha-mudanca`
+2. Faça commits pequenos e claros
+3. Rode os testes localmente: `PYTHONPATH=. pytest -q`
+4. Abra um Pull Request explicando a mudança e como testar
+
+Dicas para colaboradores
+
+- Para testar builds Windows, use o workflow manual `self-sign-test.yml` ou rode o CI via dispatch.
+- Não comite binários grandes; use artefatos do Actions para distribuição.
+
+Arquivos úteis
+
+- `engine.py` — implementação das conversões
+- `gui.py` — interface PySide6
+- `scripts/` — scripts de empacotamento e helpers
+- `.github/workflows/` — CI e release
+- `build.sh`, `epub2pdf.spec` — helpers locais para PyInstaller
+
+Problemas e ideias
+
+- Abra uma Issue (marque como `bug` ou `enhancement`) ou envie um PR direto.
+
+Obrigado por dar uma olhada! Se quiser, eu posso adicionar um template de PR e um guia de contribuição mais detalhado.
+# epub2pdf — Conversor EPUB ↔ PDF (vibe-coded)
+
+Bem-vindo! Este projeto é um pequeno conversor EPUB ↔ PDF com interface gráfica (PySide6) e uma CLI mínima. É um projeto "vibe coded": leve, prático e feito para aprendizado e experimentação — perfeito para forks, contribuições rápidas e testes locais.
+
+O que ele faz
+- Converte EPUB para PDF (usa WeasyPrint para renderizar HTML extraído do EPUB).
+- Converte PDF para EPUB (extraindo conteúdo do PDF e embalando em EPUB simples).
+- Fornece uma interface gráfica com PySide6 e uma peça de código para empacotar para distribuição com PyInstaller.
+
+Por que este projeto existe
+- Aprender a empacotar apps Python com GUI.
+- Ter um exemplo prático de manipulação de EPUB/PDF com bibliotecas modernas.
+- Demonstrar um fluxo mínimo de CI para builds multiplataforma e (opcional) assinatura de artefatos.
+
+Rápido: como usar (desenvolvimento local)
+
+1) Clone e entre na pasta
+
+```bash
+git clone <repo-url>
+cd epub2pdf
+```
+
+2) Use o venv recomendado (opcional mas recomendado)
+
+```bash
+python3 -m venv .epub2pdf
+source .epub2pdf/bin/activate
+pip install -r requirements.txt
+```
+
+3) Rode a GUI (modo dev)
+
+```bash
+python gui.py
+```
+
+4) Testes
+
+```bash
+# execute com o repo na PYTHONPATH
+PYTHONPATH=. pytest -q
+```
+
+Como empacotar (local, Linux)
+
+Para builds multiplataforma use o workflow do GitHub Actions (recomendado). Localmente você pode gerar um binário Linux:
+
+```bash
+source .epub2pdf/bin/activate
+./build.sh --target linux --format onefile
+# saída em: dist/epub2pdf
+```
+
+Sobre builds para Windows/macOS
+- Não é possível gerar executáveis nativos de Windows/macOS diretamente no Linux com PyInstaller. Use o CI (GitHub Actions) que gera artefatos em cada runner.
+
+CI e releases
+- O workflow `.github/workflows/release.yml` cria builds para Ubuntu/Windows/macOS e faz upload dos artefatos.
+- Há um workflow manual `self-sign-test.yml` para testar assinatura com um PFX de teste (útil para validação do pipeline).
+
+Assinatura de código e chaves (resumo rápido)
+- Para releases reais você deve comprar um certificado de assinatura de código (Windows: PFX; macOS: Apple Developer). Os segredos esperados (quando for assinar) são:
+  - `WINDOWS_SIGN_CERT` (PFX em base64)
+  - `WINDOWS_SIGN_PASS`
+  - `MACOS_SIGN_IDENTITY`, `MACOS_NOTARIZE_USER`, `MACOS_NOTARIZE_PASS` (para notarização)
+- Para testes locais usamos um PFX autoassinado (`ci_test.pfx`) — ele serve só para validar o pipeline; Windows mostrará aviso de segurança ao usuário final.
+
+Segurança — NÃO comitar chaves privadas
+- O arquivo `.gitignore` já protege `*.pfx`, `*.pem`, `*.csr` e a pasta `.epub2pdf`.
+- Se você tiver chaves/arquivos sensíveis no diretório, mova-os para um local seguro fora do repositório e não os comite.
+
+Como contribuir (curto e direto)
+1. Fork e clone
+2. Abra um branch: `git checkout -b feat/minha-mudanca`
+3. Faça commits pequenos e claros
+4. Rode os testes: `PYTHONPATH=. pytest -q`
+5. Crie um Pull Request descrevendo o objetivo e teste(s) realizados
+
+Dicas para colaboradores
+- Se for mexer na parte de empacotamento, rode localmente o `./build.sh` para reproduzir a build Linux. Para validar Windows, use o workflow manual `self-sign-test.yml` ou crie uma branch e rode o `release.yml` por dispatch.
+- Evite commitar grandes binários. Use artefatos do Actions para distribuir executáveis.
+
+Arquivos úteis no repositório
+- `engine.py` — lógica de conversão EPUB↔PDF
+- `gui.py` — PySide6 GUI
+- `scripts/` — scripts de empacotamento, assinatura e helpers
+- `.github/workflows/` — workflows de build/release
+- `build.sh` e `epub2pdf.spec` — helpers locais para PyInstaller
+
+Problemas ou ideias
+- Abra uma Issue com o rótulo `enhancement` para features ou `bug` para correções. Se preferir, abra um PR diretamente.
+
+Obrigado por olhar o projeto — é simples, prático e feito com a vibe de aprender e compartilhar. Se quiser, posso ajudar a configurar um template de PR ou adicionar um guia mais detalhado de desenvolvimento.
 # Conversor EPUB↔PDF — Guia de empacotamento
 
 Este projeto contém um conversor EPUB↔PDF com interface PySide6. Este README descreve como construir e empacotar localmente no Linux e como gerar pacotes multiplataforma usando GitHub Actions.

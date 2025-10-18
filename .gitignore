@@ -3,6 +3,7 @@ __pycache__/
 .epub2pdf/
 dist/
 build/
+testfiles/
 
 .env
 *.csr
