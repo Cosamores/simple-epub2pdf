@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.epub2pdf/
+dist/
+build/
+
+.env
+*.csr
+*.pfx
+*.pem

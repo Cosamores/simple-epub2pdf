@@ -1,0 +1,7 @@
+# requirements.txt
+PySide6
+ebooklib
+weasyprint
+pymupdf
+ebooklib
+pyinstaller

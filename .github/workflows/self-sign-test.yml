@@ -1,0 +1,47 @@
+name: Self-sign test (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows-sign-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.11
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+      - name: Build executable with PyInstaller
+        shell: pwsh
+        run: |
+          pyinstaller --onefile --name epub2pdf gui.py
+      - name: Install nsis
+        shell: pwsh
+        run: |
+          choco install -y nsis || Write-Host 'nsis install failed'
+      - name: Decode CI test PFX and sign (if provided)
+        shell: pwsh
+        env:
+          CI_TEST_PFX: ${{ secrets.CI_TEST_PFX || '' }}
+          CI_TEST_PFX_PASS: ${{ secrets.CI_TEST_PFX_PASS || '' }}
+        run: |
+          if ($env:CI_TEST_PFX -eq '') { Write-Host 'No CI_TEST_PFX secret found; skipping sign'; exit 0 }
+          $b = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($env:CI_TEST_PFX))
+          $pfxPath = Join-Path $PWD 'ci_test_cert.pfx'
+          Set-Content -Path $pfxPath -Value $b -Encoding Byte
+          choco install -y osslsigncode || Write-Host 'osslsigncode install failed'
+          if (Get-Command osslsigncode -ErrorAction SilentlyContinue) {
+            osslsigncode sign -pkcs12 $pfxPath -pass $env:CI_TEST_PFX_PASS -n "epub2pdf CI test" -i "https://example.local/" -in dist\epub2pdf.exe -out dist\epub2pdf-ci-signed.exe
+          } else { Write-Host 'osslsigncode not available; skipping' }
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows-signed
+          path: |
+            dist/**

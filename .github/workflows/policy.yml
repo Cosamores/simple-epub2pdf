@@ -1,0 +1,47 @@
+name: Policy checks
+
+on:
+  pull_request:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  policy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate installer scripts and assets
+        run: |
+          set -e
+          MISSING=0
+          echo "Checking Windows NSIS script..."
+          if [ ! -f scripts/windows/installer.nsi ]; then
+            echo "ERROR: scripts/windows/installer.nsi missing"
+            MISSING=1
+          else
+            grep -q -i "WriteUninstaller" scripts/windows/installer.nsi || { echo "ERROR: NSIS script missing WriteUninstaller"; MISSING=1; }
+            grep -q -i "CreateShortcut" scripts/windows/installer.nsi || { echo "ERROR: NSIS script missing CreateShortcut"; MISSING=1; }
+          fi
+
+          echo "Checking Windows build script..."
+          if [ ! -f scripts/windows/build_installer.ps1 ]; then
+            echo "ERROR: scripts/windows/build_installer.ps1 missing"
+            MISSING=1
+          fi
+
+          echo "Checking macOS packaging script..."
+          if [ ! -f scripts/macos/build_dmg.sh ]; then
+            echo "ERROR: scripts/macos/build_dmg.sh missing"
+            MISSING=1
+          fi
+
+          echo "Checking icon assets..."
+          if [ ! -f assets/icon.ico ] && [ ! -f assets/icon.icns ]; then
+            echo "ERROR: no installer icons found (assets/icon.ico or assets/icon.icns)"
+            MISSING=1
+          fi
+
+          if [ $MISSING -ne 0 ]; then
+            echo "Policy checks failed. Fix the errors above before merging."
+            exit 1
+          fi
